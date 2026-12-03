@@ -1,0 +1,51 @@
+version: '3'
+
+tasks:
+  default:
+    desc: Show help messages
+    silent: true
+    cmds:
+      - echo "Welcome to use go-task!"
+      - echo
+      - |
+        echo "Available tasks:"
+        task --list | awk 'NR>1 {print "  " $0}'
+
+  install:
+    desc: Install dependencies
+    cmds:
+      - pnpm install
+      - pnpm add -D starlight-links-validator
+      - pnpm add astro-expressive-code
+
+
+  update:
+    desc: Update astro to the latest version
+    cmds:
+      - pnpm update
+
+  upgrade:
+    desc: Update dependencies to their latest version
+    cmds:
+      - pnpm upgrade @astrojs/starlight --latest
+
+  clean:
+    desc: Clean pnpm and node modules
+    cmds:
+      - rm -rf dist/ .astro/
+      - rm -rf node_modules
+
+  dev:
+    desc: Start development server
+    cmds:
+      - pnpm dev
+
+  build:
+    desc: Build for production
+    cmds:
+      - pnpm build
+
+  lint:
+    desc: Run linter
+    cmds:
+      - pnpm lint
