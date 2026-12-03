@@ -1,6 +1,6 @@
 # Noah Docs
 
-Noah 控制面系统设计方案、整体架构、核心组件、交互流程图与协议规范文档站点（基于 Astro Starlight + Mermaid）。
+Noah 是 AIRDB 的物联网设备、集群及相关基础设施管理中心。本 Wiki 记录系统架构、核心组件、交互流程和协议规范，基于 Astro Starlight 和 Mermaid。
 
 ## 本地开发与构建
 

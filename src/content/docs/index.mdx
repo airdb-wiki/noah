@@ -1,23 +1,22 @@
 ---
 title: 项目定位与生态全景
-description: Noah 控制面体系的整体定位、设计目标与四仓协同模型
+description: Noah 物联网设备与集群管理中心的项目定位、设计目标与组件协作
 ---
 
 import Mermaid from '~/components/Mermaid.astro';
 
-**Noah** 是 AIRDB 的一体化控制面与网关服务平台，旨在以统一的控制面内核承载主机运维、安全风控采集、API/服务网关管理、企业档案数据、用户认证鉴权以及 AI 代理能力。
+**Noah** 是 AIRDB 的统一管理中心，面向物联网设备、集群及相关基础设施。本文介绍管理中心的控制面、核心组件及其交互。
 
-## 生态四仓协同模型
+## 组件与协议协作
 
-Noah 体系由四个职责清晰的仓库组成，围绕统一的 Protobuf 协议契约进行解耦协作：
+当前协议源文件位于 `airdb/noah` 的 `apis/` 目录，Go 后端使用仓内生成的 `noah/gen/go`。独立协议仓、BSR SDK 消费及前端类型生成见[协议治理规划](/noah/protocols/overview/)。
 
 <Mermaid
-  title="Noah 生态仓库与依赖关系"
-  caption="noah-apis（BSR）作为单一契约源头，驱动控制面服务端、宿主机 Agent 与前端控制台协同演进"
+  title="Noah 组件与协议依赖"
   chart={`
 flowchart LR
     subgraph Contract["契约中心（SSOT）"]
-        PROTO["noah-apis<br/>buf.build/airdb/noah<br/>Protobuf + OpenAPI"]
+        PROTO["airdb/noah/apis<br/>Protobuf + Buf"]
     end
 
     subgraph Runtime["核心运行系统"]
@@ -26,11 +25,9 @@ flowchart LR
         AG["noah-agent（宿主机代理）<br/>Linux Host Daemon<br/>心跳 / MOTD / 指标采集"]
     end
 
-    PROTO -->|"Go Generated SDK<br/>(buf.build/gen/go/...)"| BE
-    PROTO -->|"Go Generated SDK<br/>(零服务端依赖)"| AG
-    PROTO -->|"OpenAPI / TS Types<br/>(未来可切 ConnectRPC)"| FE
+    PROTO -->|"仓内生成 noah/gen/go"| BE
 
-    FE -->|"HTTPS + Bearer JWT / Cookie<br/>REST JSON API"| BE
+    FE -->|"HTTPS + Bearer JWT / Cookie<br/>OAuth 与会话接口"| BE
     AG -->|"HTTPS POST<br/>心跳 & 访问日志上报"| BE
 `}
 />
@@ -38,9 +35,9 @@ flowchart LR
 | 仓库 / 模块 | 技术栈 | 核心职责 | 部署形态 |
 | --- | --- | --- | --- |
 | **`airdb/noah`** | Go 1.27、Chi v5、Uber Fx、GORM、Viper、Cobra | 统一后端控制面 API、业务域数据持久化、OAuth 鉴权与会话管理、AI 代理 | Fly.io 容器（`https://aid.run`） / Docker Compose |
-| **`airdb/noah-web`** | Astro、React 19、Tailwind CSS v4、TypeScript | 控制面可视化界面、服务实例与拓扑展示、GitHub OAuth 登录与账号状态管理 | 静态站点（`https://airdb.com/noah-web`） |
+| **`airdb/noah-web`** | Astro、React 19、Tailwind CSS v4、TypeScript | 控制面演示、服务实例预览、GitHub OAuth 登录与账号状态管理 | 静态站点（`https://airdb.com/noah-web`） |
 | **`airdb/noah-agent`** | Go（轻量常驻进程） | 运行在目标 Linux 宿主机，定时上报节点心跳、系统资产信息与 MOTD 登录事件 | Linux systemd / 二进制守护进程 |
-| **`buf.build/airdb/noah`** | Protobuf v3、Buf v2、protovalidate、OpenAPI v2 | 跨端 API 契约定义、请求校验规则、Swagger 文档生成与向后兼容性防护 | Buf Schema Registry（BSR） |
+| **`airdb/noah/apis`** | Protobuf v3、Buf v2、protovalidate、OpenAPI v2 | API 契约、请求校验规则与 Swagger 生成 | 随后端源码维护，独立发布与 SDK 接入见协议治理规划 |
 
 ## 核心设计目标
 

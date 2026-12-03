@@ -59,7 +59,7 @@ flowchart LR
 ### 4. `apps/sgw` — 服务网关元数据管理
 - **路由前缀**：`/apis/v1/sgw/*`
 - **核心能力**：
-  - 管理网关域名（`GatewayDomain`）、DNS、TLS 证书及 ALB 映射清单（`/domain`、`/dns`、`/cert`、`/alb`），为边缘代理节点提供配置数据基础。
+  - 提供网关域名（`GatewayDomain`）查询。`/dns`、`/cert` 和 `/alb` 当前复用域名查询，返回相同的域名数据。
 
 ### 5. `apps/apigw` — API 网关、IP 库、敏感词与 AI 代理
 - **路由前缀**：`/v1/*`
@@ -81,4 +81,4 @@ flowchart LR
   - 健康检查 `/healthz`、接口列表 `/help` & `/apis`、请求回显 `/echo` & `/info`。
   - 客户端 IP / 指定 IPv4 & IPv6 地理信息查询 `/json`、`/{ip}/json`。
   - 文件上传 `/upload` 与静态下载 `/downloads/*`。
-  - 内部运维端点：`/internal/metrics`、`/internal/debug/pprof/*`。
+  - 内部运维端点包括 `/internal/metrics`（当前返回 `ok`）和 `/internal/debug/pprof/*`。

@@ -1,17 +1,17 @@
 ---
 title: 整体系统架构图
-description: Noah 控制面、前端控制台、宿主机代理与外部依赖的端到端系统架构
+description: Noah 物联网设备与集群管理中心的控制面、前端控制台、宿主机代理与外部依赖
 ---
 
 import Mermaid from '~/components/Mermaid.astro';
 
-Noah 采用 **控制面中心化 + 边缘/客户端轻量化** 的分层架构，统一承接浏览器控制台、宿主机 Agent、边缘安全网关及第三方 API 调用方。
+Noah 面向物联网设备、集群及相关基础设施的统一管理，采用中心化控制面和轻量客户端的分层架构。下图展示浏览器控制台、宿主机 Agent、边缘组件和外部调用方与控制面的交互。
 
 ## 端到端系统架构图
 
 <Mermaid
   title="Noah 整体系统架构"
-  caption="覆盖接入端、控制面网关层、领域业务模块、基础组件与外部数据/身份依赖"
+  caption="覆盖接入端、控制面 HTTP 接入层、领域业务模块、基础组件与外部数据及身份依赖"
   chart={`
 flowchart TB
     subgraph Clients["接入端 / 消费方"]
@@ -30,7 +30,7 @@ flowchart TB
             D_USER["user<br/>GitHub OAuth / JWT / 会话"]
             D_INFRA["infra<br/>主机心跳 / MOTD / 访问统计"]
             D_SEC["security<br/>请求指纹采集 / 健康检查"]
-            D_SGW["sgw<br/>域名 / DNS / 证书 / ALB"]
+            D_SGW["sgw<br/>网关域名查询"]
             D_APIGW["apigw<br/>OpenAI 代理 / IPDB / 敏感词 / Keys"]
             D_COMP["company<br/>企业档案 / SG 商业数据上传"]
             D_DEF["default<br/>健康检查 / IP 查询 / 上传下载 / pprof"]

@@ -21,7 +21,7 @@ export default defineConfig({
 		mdx(),
 		starlight({
 			title: 'Noah Docs',
-			description: 'Noah 控制面设计方案、系统架构、核心组件、交互流程与协议规范',
+			description: 'Noah 物联网设备与集群管理中心的系统架构、交互流程与协议规范',
 			favicon: '/favicon.png',
 			social: [
 				{ label: 'GitHub', icon: 'github', href: 'https://github.com/airdb/noah' },

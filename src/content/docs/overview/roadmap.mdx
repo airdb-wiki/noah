@@ -22,15 +22,12 @@ import Mermaid from '~/components/Mermaid.astro';
   - 服务端签发 **HS256 JWT**，同时落库 `tbl_user_session` 实现服务端有状态会话与即时吊销。
   - `/api/v1/auth/github/callback` 始终写入 `noah_session` HttpOnly Cookie（保障同源/反向代理场景最佳实践）；当 `login` 携带白名单内的 `?redirect=...` 回调地址时，额外通过 URL Fragment `#token=<jwt>` 交由前端 `/auth/callback` 存入本地并清除地址栏，后续通过 `Authorization: Bearer` 调用接口。
   - `/api/v1/auth/me` 与 `/api/v1/auth/logout` 统一支持 Cookie 和 Bearer 两种凭据提取。
-- **收益**：彻底规避 Safari ITP / Chrome 第三方 Cookie 拦截导致的跨站登录失效，同时兼顾未来通过反向代理合并到同源域名 `airdb.com/api/*` 时的无缝切换。
+- **收益**：当前跨站部署可通过 Bearer 凭据减少对第三方 Cookie 的依赖，也为未来同源反向代理保留 Cookie 会话方式。
 
-### ADR-003：Protocol 独立托管到 Buf Schema Registry（`buf.build/airdb/noah`）
+### ADR-003：协议发布与 SDK 接入
 
-- **背景**：`noah`、`noah-agent` 与 `noah-web` 三个仓库共同消费协议定义。
-- **决策**：
-  - 使用单仓库 + 单 BSR 模块（`buf.build/airdb/noah`）统一维护 `.proto`，内部按业务包划分（`user.v1`、`infra.v1`、`sgw.v1`、`sec.v1`、`company.v1`、`common.v1`）。
-  - Go 侧（`noah` 与 `noah-agent`）直接通过 BSR Generated SDKs 拉取强类型代码，彻底避免 `noah-agent` 反向依赖庞大的服务端仓库。
-  - CI 引入 `buf lint` 与 `buf breaking --against buf.build/airdb/noah`，守住宿主机老版本 Agent 的协议兼容性。
+- **现状**：`.proto` 维护在 `airdb/noah/apis`，Buf 模块名已配置为 `buf.build/airdb/noah`，后端仍使用仓内的 `noah/gen/go`。
+- **规划**：将协议拆到独立仓，由 CI 校验兼容性并发布至 BSR。Go 端接入生成的 SDK，前端按需从 OpenAPI 生成类型。具体步骤见[协议治理规划](/noah/protocols/overview/)。
 
 ### ADR-004：数据库方言透明适配
 

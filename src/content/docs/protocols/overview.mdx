@@ -5,9 +5,11 @@ description: Noah 契约优先（Contract-First）协议体系、目录组织规
 
 import Mermaid from '~/components/Mermaid.astro';
 
-Noah 使用 **Protobuf v3 + Buf v2** 作为跨端接口契约的唯一真相源（Single Source of Truth），并已规划将协议模块 **`buf.build/airdb/noah`** 托管至 Buf Schema Registry（BSR），统一服务 `noah`、`noah-agent` 与 `noah-web`。
+当前协议定义维护在 `airdb/noah/apis`。后端从该目录生成并导入仓内的 `noah/gen/go`，Swagger 同步生成到 `output/apis.swagger.yaml`。Buf 模块已命名为 `buf.build/airdb/noah`。
 
-## BSR 协议发布与多端消费架构
+## BSR 发布与多端接入规划
+
+下图描述目标流程，包括 CI 兼容性检查、BSR 发布和各端接入。
 
 <Mermaid
   title="Buf Schema Registry (buf.build/airdb/noah) 契约治理流"
@@ -77,7 +79,5 @@ flowchart TB
    buf format -w
    buf build
    buf generate
-   # 联网校验与线上 BSR 兼容性
-   buf breaking --against buf.build/airdb/noah
    ```
-4. **独立仓拆分时机**：随着 `noah-agent` 与 `noah-web` 持续演进，可将 `apis/` 独立拆出为 `airdb/noah-apis` 仓库并继续发布至同一 BSR 模块 `buf.build/airdb/noah`，`noah` 与 `noah-agent` 通过 `go get buf.build/gen/go/airdb/noah/protocolbuffers/go` 直接消费，彻底消除跨仓拷贝与服务端依赖耦合。
+4. **发布与迁移**：独立协议仓上线并建立 BSR 基线后，在 CI 中增加 `buf breaking --against buf.build/airdb/noah`。随后逐个迁移 Go 消费方，并为前端接入基于 OpenAPI 的类型生成。

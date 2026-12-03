@@ -56,12 +56,12 @@ flowchart TB
 | 路由路径 | 布局 | 职责 |
 | --- | --- | --- |
 | `/noah-web/` | `SiteLayout` | 控制面产品概览与入口引导 |
-| `/noah-web/console` | `ConsoleLayout` | 控制面总览仪表盘、流量趋势与最近活动 |
-| `/noah-web/console/services` | `ConsoleLayout` | 服务实例列表与状态筛选 |
-| `/noah-web/console/services/[id]` | `ConsoleLayout` | 单服务详情（配置 YAML、环境变量、节点列表、实时日志） |
+| `/noah-web/console` | `ConsoleLayout` | 使用模拟数据展示总览、流量趋势与最近活动 |
+| `/noah-web/console/services` | `ConsoleLayout` | 支持筛选和新建演示服务。新增项只保存在当前页面，详情链接指向示例服务 |
+| `/noah-web/console/services/[id]` | `ConsoleLayout` | 按示例服务 ID 静态生成，展示示例配置、环境变量、节点和日志 |
 | `/noah-web/docs` | `SiteLayout` | 快速接入与鉴权说明 |
-| `/noah-web/login` & `/register` | `AuthLayout` | GitHub OAuth 主登录入口与错误提示展示 |
-| `/noah-web/auth/callback` | `AuthLayout` | 跨站 OAuth 回调中转页，承接 `#token` / `?ticket` / Cookie 会话校验 |
+| `/noah-web/login`、`/noah-web/register` | `AuthLayout` | 提供 GitHub OAuth 入口。邮箱表单只演示提交和跳转 |
+| `/noah-web/auth/callback` | `AuthLayout` | 处理 `#token` 和 Cookie 会话。客户端支持 `?ticket`，当前后端未注册换票接口 |
 
 ## 关键组件设计
 
@@ -75,5 +75,5 @@ flowchart TB
 - **字段标准化（`normalizeUser`）**：兼容后端直接返回 `{ id, github_id, username, name, email, avatar_url }` 以及 `{ data: ... }` / `{ user: ... }` 包装格式，统一映射为前端 `AuthUser`。
 - **双模凭据兼容**：
   - `fetchCurrentUser()` 与 `apiRequest()` 同时携带 `credentials: 'include'` 与 `Authorization: Bearer <token>`（若本地已存 Token）。
-  - 遇到 `401 Unauthorized` 时自动调用 `clearStoredToken()` 清理失效 Token，避免死循环。
+  - `fetchCurrentUser()` 收到 `401 Unauthorized` 时清理本地 Token。`apiRequest()` 在收到非成功状态码时抛出错误。
 - **安全清理地址栏**：`AuthCallback.tsx` 读取 `#token=...` 存入 `localStorage` 后，立即执行 `window.history.replaceState()` 从浏览器历史记录和地址栏移除敏感片段。

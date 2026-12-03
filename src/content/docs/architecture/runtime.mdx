@@ -71,13 +71,16 @@ flowchart LR
     M2 --> M3["chi.CleanPath<br/>路径规范化"]
     M3 --> M4["cors.Handler<br/>CORS 预检与凭证头"]
     M4 --> ROUTE["Chi 路由分发"]
-    ROUTE --> AUTH["鉴权/会话校验<br/>(Cookie / Bearer JWT)"]
-    AUTH --> VAL["JSON 反序列化 &<br/>protovalidate 校验"]
+    ROUTE -->|"会话接口"| AUTH["AuthHandler<br/>校验或注销会话"]
+    AUTH --> RESP
+    ROUTE -->|"使用 Protobuf 校验的业务接口"| VAL["JSON 反序列化 &<br/>protovalidate 校验"]
     VAL --> REPO["Domain Repo<br/>(GORM WithContext)"]
     REPO --> DB[("PostgreSQL / MySQL")]
     REPO --> RESP["JSON / 302 / Text<br/>HTTP Response"]
 `}
 />
+
+当前会话校验由 `AuthHandler` 处理。全局 Chi 路由未挂载统一的会话鉴权中间件。各业务接口的访问要求见[HTTP API 接口总览](/noah/protocols/api-reference/)。
 
 ### 工程实现细节
 
